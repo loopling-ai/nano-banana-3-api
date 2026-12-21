@@ -1,0 +1,40 @@
+name: Price tables
+
+# Once a day, rewrite the price tables between the <!-- prices:start --> and
+# <!-- prices:end --> markers from the public catalog at https://loopling.ai/v1/models.
+# No key and no secret: the catalog is public. A commit lands only when a figure changed.
+# Prices are per image, from the card's `usd_payg_per_image` and `volume_tiers[].usd_payg_per_image`. While the
+# catalog does not list nano-banana-3 the script exits 1 and writes nothing, so a figure is never guessed.
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: price-tables
+  cancel-in-progress: false
+
+jobs:
+  prices:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Rewrite the tables from the live catalog
+        run: python3 scripts/update_prices.py README.md
+
+      - name: Commit only when a figure changed
+        run: |
+          if git diff --quiet; then
+            echo "No figure changed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Prices from https://loopling.ai/v1/models"
+          git push

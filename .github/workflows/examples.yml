@@ -1,0 +1,28 @@
+name: Examples parse
+
+# Every example file and every code block in the README must parse, and every image request in them must be one
+# the API admits (fields, model, size, aspect ratio, references), so a broken paste never ships.
+# No key and no API call: python compile, node --check, bash -n, shellcheck, and each reference image read once.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: examples-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  parse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Example files and README code blocks parse, and their image requests are ones the API admits
+        run: python3 scripts/check_examples.py README.md
