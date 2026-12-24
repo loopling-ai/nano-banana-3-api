@@ -1,0 +1,17 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Nano Banana 3 API",
+  "description": "Generate and edit images with Nano Banana 3 by REST API: one 1K or 2K image from a prompt, or from a prompt and up to 14 images to edit or combine.",
+  "excludeFolders": [
+    "scripts",
+    ".github"
+  ],
+  "rules": [
+    "Send the header Authorization: Bearer $LOOPLING_API_KEY. Read the key from the environment on a server, never in a browser or a mobile app.",
+    "POST /v1/images/generations answers 202 with an img_ id, not with the image. Poll GET /v1/images/generations/{id} until status is succeeded or failed.",
+    "The model id is nano-banana-3. Send size 1K or 2K. One request makes one image: there is no n.",
+    "Reference images are public https links, up to 14 and 24 MB in all.",
+    "A failed image is not charged.",
+    "Read prices and limits from GET https://loopling.ai/v1/models, which needs no key. Do not hardcode them."
+  ]
+}
