@@ -284,28 +284,36 @@ The same code as files: [`quickstart.sh`](examples/quickstart.sh), [`quickstart.
 
 ## Questions
 
-**What does the Nano Banana 3 API cost per image?**
+### What does the Nano Banana 3 API cost per image?
+
 Pay as you go, <!-- prices:start line model=nano-banana-3 -->$0.0258 an image at 1K and $0.0388 at 2K<!-- prices:end -->. One price an image, by size: the prompt, the reference images and the thinking are included, and a failed image costs nothing.
 
-**How much below Google's price is it?**
+### How much below Google's price is it?
+
 <!-- prices:start below model=nano-banana-3 -->23%<!-- prices:end --> pay as you go, against Google's list price of $0.0336 an image at 1K and $0.0504 at 2K (read December 20, 2026). From $1,000 of top-ups in 30 days, <!-- prices:start below model=nano-banana-3 tier=volume_5k -->26%<!-- prices:end -->; from $5,000, <!-- prices:start below model=nano-banana-3 tier=volume_20k -->29%<!-- prices:end -->.
 
-**What do 1,000 Nano Banana 3 images cost?**
+### What do 1,000 Nano Banana 3 images cost?
+
 <!-- prices:start cost model=nano-banana-3 size=1K images=1000 -->$25.80<!-- prices:end --> at 1K and <!-- prices:start cost model=nano-banana-3 size=2K images=1000 -->$38.80<!-- prices:end --> at 2K, pay as you go. From $1,000 of top-ups in 30 days, an image costs <!-- prices:start rate model=nano-banana-3 size=1K tier=volume_5k -->$0.0248<!-- prices:end --> at 1K.
 
-**How do I get a Nano Banana 3 API key?**
+### How do I get a Nano Banana 3 API key?
+
 Sign in at [loopling.ai](https://loopling.ai/developers/keys) with Google or an emailed link, make one top-up, and create a key. No waitlist and no contract. Then send `"model": "nano-banana-3"` to `POST /v1/images/generations`.
 
-**Can Nano Banana 3 edit an image or combine several?**
+### Can Nano Banana 3 edit an image or combine several?
+
 Yes. Send up to 14 images in `reference_images` and say in the prompt what to change, naming each by its place. The price is the same as an image from a prompt alone: [Edit and combine images, in Python](#edit-and-combine-images-in-python).
 
-**Which sizes and aspect ratios does it take?**
+### Which sizes and aspect ratios does it take?
+
 `1K` or `2K`, in 14 aspect ratios from `1:8` to `8:1`, or `auto`, where the model chooses the shape from your images and your prompt.
 
-**How do I call Nano Banana 3 from Python?**
+### How do I call Nano Banana 3 from Python?
+
 POST the request to `/v1/images/generations` and poll the `img_…` id it returns until `status` reads `succeeded`, then download `image.url`. The [Python quickstart](#python) is the whole script, on the standard library alone; the [Python guide](https://loopling.ai/developers/docs/python) has more.
 
-**How long are images kept?**
+### How long are images kept?
+
 Until you delete them. `image.url` is valid for 7 days: read the generation again for a fresh link, or call `GET /v1/images/generations/{id}/content`.
 
 ## What you don't pay for
