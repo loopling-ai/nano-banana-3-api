@@ -1,11 +1,11 @@
 # Nano Banana 3 API
 
+Nano Banana 3 costs <!-- prices:start line model=nano-banana-3 -->$0.0258 an image at 1K and $0.0388 at 2K<!-- prices:end -->, pay as you go. <!-- prices:start below model=nano-banana-3 -->23%<!-- prices:end --> below official pay as you go, <!-- prices:start below model=nano-banana-3 tier=volume_20k -->29%<!-- prices:end --> from $5,000 of top-ups in 30 days. Google's list price: $0.0336 and $0.0504 (read December 20, 2026). The prompt, the reference images and the model's thinking are included, so you know the cost before you call.
+
 **Same model. Less per image.**
 Google's Nano Banana 3 by REST API: a prompt, and up to 14 images to edit or combine, in; one 1K or 2K image out. One key, three calls.
 
 [Get a key](https://loopling.ai/developers/keys) · [Model page](https://loopling.ai/developers/models/nano-banana-3) · [Every price](https://loopling.ai/developers/pricing) · [API docs](https://loopling.ai/developers/docs/images)
-
-Nano Banana 3 costs <!-- prices:start line model=nano-banana-3 -->$0.0258 an image at 1K and $0.0388 at 2K<!-- prices:end -->, pay as you go: <!-- prices:start below model=nano-banana-3 -->23%<!-- prices:end --> below Google's list price of $0.0336 and $0.0504 (read December 20, 2026). The prompt, the reference images and the model's thinking are included, so you know the cost before you call.
 
 ## Price per image
 
@@ -49,7 +49,7 @@ curl https://loopling.ai/v1/models
 | Prompt | Up to <!-- prices:start chars model=nano-banana-3 -->16,000<!-- prices:end --> characters |
 | Out | One image a request, a JPEG or a PNG as the model made it: `content_type` says which |
 | Ready | Usually 15 to 35 seconds after you submit |
-| Kept | <!-- prices:start days model=nano-banana-3 -->7<!-- prices:end --> days. `image.url` is signed for 15 minutes; read the generation again for a fresh one |
+| Kept | Until you delete it. `image.url` is valid for 7 days; read the generation again for a fresh one |
 | Webhooks | `image.generation.succeeded` and `image.generation.failed` |
 | At once | Up to 20 generations an account, images and videos together |
 
@@ -108,7 +108,7 @@ fi
 [ -z "$ID" ] || [ "$s" = succeeded ] || echo "Generation $ID ended: $s"
 ```
 
-`GET /v1/images/generations/{id}/content` answers `302` to the file, `409` before it is ready and `410` once it has expired.
+`GET /v1/images/generations/{id}/content` answers `302` to the file, `409` before it is ready and `410` once it is closed or deleted.
 
 ### Python
 
@@ -164,7 +164,7 @@ while generation["status"] in ("queued", "running"):
 if generation["status"] != "succeeded":
     raise SystemExit((generation.get("error") or {}).get("message", generation["status"]))
 
-# 3. Download. The link is signed for 15 minutes; the file is a JPEG or a PNG, as content_type says.
+# 3. Download. The link is valid for 7 days; the file is a JPEG or a PNG, as content_type says.
 image = generation["image"]
 name = "lantern.png" if image["content_type"] == "image/png" else "lantern.jpg"
 with urllib.request.urlopen(image["url"], timeout=60) as file, open(name, "wb") as out:
@@ -208,7 +208,7 @@ while (gen.status === 'queued' || gen.status === 'running') {
 }
 if (gen.status !== 'succeeded') throw new Error(gen.error?.message ?? gen.status)
 
-// 3. Download. The link is signed for 15 minutes; the file is a JPEG or a PNG, as content_type says.
+// 3. Download. The link is valid for 7 days; the file is a JPEG or a PNG, as content_type says.
 const name = gen.image.content_type === 'image/png' ? 'lantern.png' : 'lantern.jpg'
 const file = await fetch(gen.image.url)
 await fs.promises.writeFile(name, Buffer.from(await file.arrayBuffer()))
@@ -306,7 +306,7 @@ Yes. Send up to 14 images in `reference_images` and say in the prompt what to ch
 POST the request to `/v1/images/generations` and poll the `img_…` id it returns until `status` reads `succeeded`, then download `image.url`. The [Python quickstart](#python) is the whole script, on the standard library alone; the [Python guide](https://loopling.ai/developers/docs/python) has more.
 
 **How long are images kept?**
-7 days. `image.url` is signed for 15 minutes: read the generation again for a fresh link, or call `GET /v1/images/generations/{id}/content`.
+Until you delete them. `image.url` is valid for 7 days: read the generation again for a fresh link, or call `GET /v1/images/generations/{id}/content`.
 
 ## What you don't pay for
 
@@ -315,7 +315,7 @@ POST the request to `/v1/images/generations` and poll the `img_…` id it return
 - A deposit or a processing fee.
 - Credit that expires. Yours doesn't.
 
-Images carry no loopling watermark and are kept 7 days: download them.
+Images carry no loopling watermark and are kept until you delete them.
 
 ## Same key, video models
 

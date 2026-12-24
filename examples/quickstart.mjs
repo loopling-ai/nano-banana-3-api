@@ -30,7 +30,7 @@ while (gen.status === 'queued' || gen.status === 'running') {
 }
 if (gen.status !== 'succeeded') throw new Error(gen.error?.message ?? gen.status)
 
-// 3. Download. The link is signed for 15 minutes; the file is a JPEG or a PNG, as content_type says.
+// 3. Download. The link is valid for 7 days; the file is a JPEG or a PNG, as content_type says.
 const name = gen.image.content_type === 'image/png' ? 'lantern.png' : 'lantern.jpg'
 const file = await fetch(gen.image.url)
 await fs.promises.writeFile(name, Buffer.from(await file.arrayBuffer()))

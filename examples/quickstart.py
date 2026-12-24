@@ -48,7 +48,7 @@ while generation["status"] in ("queued", "running"):
 if generation["status"] != "succeeded":
     raise SystemExit((generation.get("error") or {}).get("message", generation["status"]))
 
-# 3. Download. The link is signed for 15 minutes; the file is a JPEG or a PNG, as content_type says.
+# 3. Download. The link is valid for 7 days; the file is a JPEG or a PNG, as content_type says.
 image = generation["image"]
 name = "lantern.png" if image["content_type"] == "image/png" else "lantern.jpg"
 with urllib.request.urlopen(image["url"], timeout=60) as file, open(name, "wb") as out:
