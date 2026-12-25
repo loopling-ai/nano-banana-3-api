@@ -270,8 +270,11 @@ MODEL_PAGE = "https://loopling.ai/developers/models"
 # A model with no entry links its model page, so a new one is listed the day the catalog lists it.
 REPO_OF = (
     ("seedance-2.6*", "seedance-2.6-api"),
+    ("seedance-2.0*", "seedance-2.0-api"),
     ("seedance-*", "seedance-2.5-api"),
     ("kling-4.5", "kling-4.5-api"),
+    ("kling-4.0", "kling-4.0-api"),
+    ("pixverse-v7", "pixverse-v7-api"),
     ("muse-video-2", "muse-video-2-api"),
     ("happywan", "happywan-api"),
     ("magi-2", "magi-2-api"),
