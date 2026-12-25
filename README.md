@@ -327,6 +327,10 @@ Until you delete them. `image.url` is valid for 7 days: read the generation agai
 
 Images carry no loopling watermark and are kept until you delete them.
 
+## Same key, Seedream
+
+ByteDance's Seedream makes and edits images on the same endpoint, at sizes of its own: Seedream 5.5 costs <!-- prices:start line model=seedream-5.5 -->$0.0269 an image at 2K<!-- prices:end -->, and Seedream 5.0 Flash <!-- prices:start rate model=seedream-5.0-flash size=2K -->$0.0138<!-- prices:end --> at 1.5K or 2K. All five, with code: [seedream-api](https://github.com/loopling-ai/seedream-api).
+
 ## Same key, video models
 
 <!-- prices:start siblings self=none -->
