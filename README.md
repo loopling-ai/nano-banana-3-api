@@ -30,6 +30,8 @@ Your balance counts whole cents, so each image charges a whole number of them, a
 Nano Banana 3, US dollars per image. Rates by what the account paid in top-ups in the 30 days before each request, applied from the next request and stepping back when the sum falls under a line. From $20,000 a month: custom pricing, quoted in writing by email. From [`/v1/models`](https://loopling.ai/v1/models), read on December 25, 2026.
 <!-- prices:end -->
 
+What the price includes, and what Google bills on top of its price: [Nano Banana 3 API pricing](https://loopling.ai/developers/guides/nano-banana-3-api-pricing).
+
 The live list, no key needed:
 
 ```bash
