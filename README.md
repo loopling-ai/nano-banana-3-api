@@ -14,7 +14,7 @@ Google's Nano Banana 3 by REST API: a prompt, and up to 14 images to edit or com
 | --- | --- | ---: | ---: | --- | --- |
 | Nano Banana 3 | `nano-banana-3` | $0.0258 | $0.0388 | up to 14 | 14, or `auto` |
 
-US dollars per image, pay as you go; the prompt, the reference images and the thinking are included. From [`/v1/models`](https://loopling.ai/v1/models), read on December 25, 2026.
+US dollars per image, pay as you go; the prompt, the reference images and the thinking are included. From [`/v1/models`](https://loopling.ai/v1/models), read on December 26, 2026.
 <!-- prices:end -->
 
 1,000 images cost <!-- prices:start cost model=nano-banana-3 size=1K images=1000 -->$25.80<!-- prices:end --> at 1K and <!-- prices:start cost model=nano-banana-3 size=2K images=1000 -->$38.80<!-- prices:end --> at 2K. $10 makes <!-- prices:start per model=nano-banana-3 size=1K usd=10 -->387<!-- prices:end --> images at 1K or <!-- prices:start per model=nano-banana-3 size=2K usd=10 -->257<!-- prices:end --> at 2K.
@@ -27,7 +27,7 @@ Your balance counts whole cents, so each image charges a whole number of them, a
 | From $1,000 | 26% | $0.0248 | $0.0372 |
 | From $5,000 | 29% | $0.0238 | $0.0357 |
 
-Nano Banana 3, US dollars per image. Rates by what the account paid in top-ups in the 30 days before each request, applied from the next request and stepping back when the sum falls under a line. From $20,000 a month: custom pricing, quoted in writing by email. From [`/v1/models`](https://loopling.ai/v1/models), read on December 25, 2026.
+Nano Banana 3, US dollars per image. Rates by what the account paid in top-ups in the 30 days before each request, applied from the next request and stepping back when the sum falls under a line. From $20,000 a month: custom pricing, quoted in writing by email. From [`/v1/models`](https://loopling.ai/v1/models), read on December 26, 2026.
 <!-- prices:end -->
 
 What the price includes, and what Google bills on top of its price: [Nano Banana 3 API pricing](https://loopling.ai/developers/guides/nano-banana-3-api-pricing).
@@ -314,6 +314,28 @@ Yes. Send up to 14 images in `reference_images` and say in the prompt what to ch
 
 POST the request to `/v1/images/generations` and poll the `img_…` id it returns until `status` reads `succeeded`, then download `image.url`. The [Python quickstart](#python) is the whole script, on the standard library alone; the [Python guide](https://loopling.ai/developers/docs/python) has more.
 
+### Can I use the OpenAI SDK with Nano Banana 3?
+
+Yes. Change the address, the key and the model. The finished image comes back in the answer:
+
+```python
+import base64
+import os
+
+from openai import OpenAI
+
+client = OpenAI(base_url="https://loopling.ai/v1", api_key=os.environ["LOOPLING_API_KEY"])
+result = client.images.generate(
+    model="nano-banana-3",
+    prompt="A quiet greenhouse at dawn, transparent watercolor",
+    size="1536x1024",
+)
+with open(f"greenhouse.{result.output_format}", "wb") as file:
+    file.write(base64.b64decode(result.data[0].b64_json))
+```
+
+As pasted: one image at 1K, <!-- prices:start rate model=nano-banana-3 size=1K -->$0.0258<!-- prices:end -->. `client.images.edit` works from your own images. What it reads and what it refuses: [In apps made for OpenAI's images](https://loopling.ai/developers/docs/images#sec-openai).
+
 ### How long are images kept?
 
 Until you delete them. `image.url` is valid for 7 days: read the generation again for a fresh link, or call `GET /v1/images/generations/{id}/content`.
@@ -351,7 +373,7 @@ ByteDance's Seedream makes and edits images on the same endpoint, at sizes of it
 | Seedance 2.0 | `seedance-2.0` | $0.0541 at 480p | 4–15 s | [seedance-2.0-api](https://github.com/loopling-ai/seedance-2.0-api) |
 | Seedance 2.0 Fast | `seedance-2.0-fast` | $0.0433 at 480p | 4–15 s | [seedance-2.0-api](https://github.com/loopling-ai/seedance-2.0-api) |
 
-All of them as ComfyUI nodes: [comfyui-loopling-video](https://github.com/loopling-ai/comfyui-loopling-video). The finished film from one brief, on the same key: [loopling 1.1](https://github.com/loopling-ai/ai-film-generator-api). From [`/v1/models`](https://loopling.ai/v1/models), read on December 25, 2026.
+All of them as ComfyUI nodes: [comfyui-loopling-video](https://github.com/loopling-ai/comfyui-loopling-video). The finished film from your script or a brief, on the same key: [loopling 1.1](https://github.com/loopling-ai/ai-film-generator-api). From [`/v1/models`](https://loopling.ai/v1/models), read on December 26, 2026.
 <!-- prices:end -->
 
 ---
