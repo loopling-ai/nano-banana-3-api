@@ -53,7 +53,7 @@ curl https://loopling.ai/v1/models
 | Ready | Usually 15 to 35 seconds after you submit |
 | Kept | Until you delete it. `image.url` is valid for 7 days; read the generation again for a fresh one |
 | Webhooks | `image.generation.succeeded` and `image.generation.failed` |
-| At once | Up to 20 generations an account, images and videos together |
+| At once | Up to 50 generations an account, images and videos together |
 
 ## What it does not take
 
