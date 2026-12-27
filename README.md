@@ -5,7 +5,7 @@ Nano Banana 3 costs <!-- prices:start line model=nano-banana-3 -->$0.0258 an ima
 **Same model. Less per image.**
 Google's Nano Banana 3 by REST API: a prompt, and up to 14 images to edit or combine, in; one 1K or 2K image out. One key, three calls.
 
-[Get a key](https://loopling.ai/developers/keys) · [Model page](https://loopling.ai/developers/models/nano-banana-3) · [Every price](https://loopling.ai/developers/pricing) · [API docs](https://loopling.ai/developers/docs/images)
+[In Claude Code, Codex and Cursor](#nano-banana-3-mcp-server-for-claude-code-codex-and-cursor) · [Get a key](https://loopling.ai/developers/keys) · [Model page](https://loopling.ai/developers/models/nano-banana-3) · [Every price](https://loopling.ai/developers/pricing) · [API docs](https://loopling.ai/developers/docs/images)
 
 ## Price per image
 
@@ -69,6 +69,19 @@ References over 24 MB together, or one that can't be downloaded or read, end the
 Every model's limits: [Models & pricing](https://loopling.ai/developers/docs/models).
 
 ## Quickstart
+
+### Nano Banana 3 MCP server for Claude Code, Codex and Cursor
+
+Add our MCP server, sign in with your browser, and ask for an image in the chat, from words or from your own pictures. You need no API key, only one top-up, from $10.
+
+```bash
+claude mcp add --transport http --scope user loopling https://loopling.ai/mcp  # Claude Code
+codex mcp add loopling --url https://loopling.ai/mcp  # Codex
+```
+
+Cursor, Gemini CLI, Claude's chat, and how to set what each may spend: [video and image generation MCP server](https://github.com/loopling-ai/video-generation-mcp).
+
+### Nano Banana 3 from your own code
 
 You need a loopling account with one completed top-up, then a key from [API keys](https://loopling.ai/developers/keys). Set it as `LOOPLING_API_KEY`.
 
