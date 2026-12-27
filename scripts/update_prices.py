@@ -8,15 +8,13 @@ Reads https://loopling.ai/v1/models (no key needed) and rewrites every block bet
 markers is never touched. A file is written only when a figure changed; the date in a
 block moves only then, so a second run with the same catalog changes nothing.
 
-An image model (`type: "image"`) is priced per image, by size: `pricing.usd_payg_per_image`
-and `pricing.volume_tiers[].usd_payg_per_image`. Its kinds:
-  table     models=id,id,...         Price per image by size, with what one request may hold.
-  volume    model=id                 Volume tiers for one model, by size.
-  line      model=id                 One sentence: the pay-as-you-go price per image, by size.
-  rate      model=id size=S [tier=T] One price per image, pay as you go or at a volume tier (`volume_5k`, ...).
-  below     model=id [tier=T]        How far under the maker's list a tier is: `23%`.
+An image model (`type: "image"`) is priced per image, by size: `pricing.usd_payg_per_image`. Its kinds:
+  official  model=id                 A row a size: Google's standard price, ours, and how far below it ours is.
+  line      model=id                 One sentence: the price per image, by size.
+  rate      model=id size=S          The price of one image of a size.
+  below     model=id                 How far below Google's standard price ours is: `23%`.
   cost      model=id size=S images=N What N images cost: their exact sum, rounded up to the cent once.
-  per       model=id size=S usd=D    How many images D dollars buy, pay as you go.
+  per       model=id size=S usd=D    How many images D dollars buy.
   sizes     model=id                 The sizes on sale, in words: `1K and 2K`.
   ratios    model=id                 The fixed aspect ratios, as code: `1:1`, `16:9`, ...
   refs      model=id                 The most reference images one request takes.
@@ -49,6 +47,9 @@ CATALOG_URL = "https://loopling.ai/v1/models"
 USER_AGENT = "loopling-price-tables/1.0 (GitHub Actions; +https://github.com/loopling-ai)"
 RES_ORDER = ["480p", "720p", "1080p", "4k"]
 SIZE_ORDER = ["1K", "2K", "4K", "8K"]
+# Google's own standard price per image, as its page said it on OFFICIAL_DAY. The catalog holds ours alone.
+OFFICIAL_DAY = "December 27, 2026"
+OFFICIAL = {"nano-banana-3": {"1K": 0.0336, "2K": 0.0504}}
 BLOCK = re.compile(r"<!-- prices:start ([^>]*?) -->(.*?)<!-- prices:end -->", re.S)
 DATE_IN_BLOCK = re.compile(r"read on ([A-Z][a-z]+ \d{1,2}, \d{4})")
 
@@ -117,17 +118,6 @@ def source_line(day: str) -> str:
 # ─── Image models: one price an image, by size ─────────────────────
 
 
-def image_prices(model: dict, tier: str = "") -> dict:
-    """The model's price per image by size: pay as you go, or at the named volume tier."""
-    pricing = model["pricing"]
-    if not tier or tier == "standard":
-        return pricing["usd_payg_per_image"]
-    for t in pricing.get("volume_tiers") or []:
-        if t.get("tier") == tier and positive_prices(t.get("usd_payg_per_image")):
-            return t["usd_payg_per_image"]
-    raise CatalogError(f"{model['id']}: no price per image at tier {tier!r}")
-
-
 def sizes_of(model: dict) -> list[str]:
     prices = model["pricing"]["usd_payg_per_image"]
     return [s for s in SIZE_ORDER if s in prices]
@@ -146,55 +136,30 @@ def constraint(model: dict, key: str) -> int:
     return value
 
 
-def render_image_table(models: list[dict], day: str) -> str:
-    cols = [s for s in SIZE_ORDER if any(s in m["pricing"]["usd_payg_per_image"] for m in models)]
-    head = "| Model | `model` | " + " | ".join(cols) + " | Reference images | Aspect ratios |"
-    rule = "| --- | --- | " + " | ".join("---:" for _ in cols) + " | --- | --- |"
-    rows = []
-    for m in models:
-        prices = m["pricing"]["usd_payg_per_image"]
-        c = m.get("constraints") or {}
-        ratios = len(c.get("aspect_ratios") or [])
-        auto = ", or `auto`" if c.get("default_aspect_ratio") == "auto" else ""
-        rows.append(
-            f"| {m.get('label', m['id'])} | `{m['id']}` | " + " | ".join(usd(prices[s]) if s in prices else "–" for s in cols)
-            + f" | up to {constraint(m, 'max_reference_images')} | {ratios}{auto} |"
-        )
-    note = "US dollars per image, pay as you go; the prompt, the reference images and the thinking are included. " + source_line(day)
-    return "\n".join([head, rule, *rows, "", note])
+def percent_below(ours: float, theirs: float) -> int:
+    """Whole percent, rounded down. (A tenth of a point of room: both prices are rounded to four places.)"""
+    return math.floor((1 - ours / theirs) * 100 + 0.1)
 
 
-def volume_note(model: dict, catalog: dict) -> str:
-    """The ladder's own words. An image card does not repeat them; every card shares one ladder, so a video card's are read."""
-    own = (model["pricing"].get("volume_tiers_note") or "").strip()
-    if own:
-        return own
-    for other in catalog.values():
-        note = ((other.get("pricing") or {}).get("volume_tiers_note") or "").strip()
-        if note:
-            return note
-    return ""
+def official_of(model: dict) -> dict:
+    theirs = OFFICIAL.get(model["id"], {})
+    missing = [s for s in sizes_of(model) if s not in theirs]
+    if missing:
+        raise CatalogError(f"{model['id']}: no official price at {', '.join(missing)}")
+    return theirs
 
 
-def render_image_volume(model: dict, catalog: dict, day: str) -> str:
-    tiers = model["pricing"].get("volume_tiers") or []
-    if not tiers:
-        raise CatalogError(f"{model['id']}: no volume tiers")
-    cols = sizes_of(model)
-    head = "| Paid top-ups in the last 30 days | Below list | " + " | ".join(cols) + " |"
-    rule = "| --- | ---: | " + " | ".join("---:" for _ in cols) + " |"
-    rows = []
-    for t in tiers:
-        start = t.get("from_usd_topups_30d", 0)
-        who = "Pay as you go" if not start else f"From ${start:,.0f}"
-        mult = t.get("list_multiplier")
-        below = f"{round((1 - mult) * 100)}%" if isinstance(mult, (int, float)) else "–"
-        prices = t.get("usd_payg_per_image") or {}
-        if not positive_prices(prices):
-            raise CatalogError(f"{model['id']}: tier {t.get('tier')!r} has no usable price per image")
-        rows.append(f"| {who} | {below} | " + " | ".join(usd(prices[s]) if s in prices else "–" for s in cols) + " |")
-    tail = f"{model.get('label', model['id'])}, US dollars per image. {volume_note(model, catalog)} {source_line(day)}".replace("  ", " ")
-    return "\n".join([head, rule, *rows, "", tail])
+def render_official(model: dict, day: str) -> str:
+    theirs, prices, rows = official_of(model), model["pricing"]["usd_payg_per_image"], []
+    for s in sizes_of(model):
+        gap = percent_below(prices[s], theirs[s])
+        rows.append(f"| {model.get('label', model['id'])} | {s} | {usd(theirs[s])} | {usd(prices[s])} | " + (f"{gap}%" if gap > 0 else "–") + " |")
+    return "\n".join([
+        "| Model | Size | Google’s standard price | loopling | Below it |",
+        "| --- | --- | ---: | ---: | ---: |",
+        *rows, "",
+        f"US dollars per image; ours includes the prompt, the reference images and the thinking. Ours from [`/v1/models`]({CATALOG_URL}), read on {day}; Google’s read {OFFICIAL_DAY}.",
+    ])
 
 
 def render_image_line(model: dict) -> str:
@@ -202,18 +167,20 @@ def render_image_line(model: dict) -> str:
     return joined([f"{usd(prices[s])} an image at {s}" if i == 0 else f"{usd(prices[s])} at {s}" for i, s in enumerate(sizes_of(model))])
 
 
-def render_image_rate(model: dict, size: str, tier: str = "") -> str:
-    prices = image_prices(model, tier)
+def render_image_rate(model: dict, size: str) -> str:
+    prices = model["pricing"]["usd_payg_per_image"]
     if size not in prices:
         raise CatalogError(f"{model['id']}: no price per image at {size}")
     return usd(prices[size])
 
 
-def render_below(model: dict, tier: str = "standard") -> str:
-    for t in model["pricing"].get("volume_tiers") or []:
-        if t.get("tier") == tier and isinstance(t.get("list_multiplier"), (int, float)):
-            return f"{round((1 - t['list_multiplier']) * 100)}%"
-    raise CatalogError(f"{model['id']}: no list multiplier at tier {tier!r}")
+def render_below(model: dict) -> str:
+    """How far below Google's standard price ours is: `23%`."""
+    theirs = official_of(model)
+    gaps = {percent_below(p, theirs[s]) for s, p in model["pricing"]["usd_payg_per_image"].items()}
+    if min(gaps) <= 0:
+        raise CatalogError(f"{model['id']}: not below the official price at every size")
+    return f"{min(gaps)}%" if len(gaps) == 1 else f"{min(gaps)}% to {max(gaps)}%"
 
 
 def whole(value: str, what: str) -> int:
@@ -223,7 +190,7 @@ def whole(value: str, what: str) -> int:
 
 
 def render_image_cost(model: dict, size: str, images: str) -> str:
-    """What N images cost, pay as you go: the balance counts whole cents and carries what each image's rounding up
+    """What N images cost: the balance counts whole cents and carries what each image's rounding up
     overpaid to the next, so N images cost their exact sum, rounded up to the cent once."""
     count = whole(images, "images")
     prices = model["pricing"]["usd_payg_per_image"]
@@ -234,7 +201,7 @@ def render_image_cost(model: dict, size: str, images: str) -> str:
 
 
 def render_per(model: dict, size: str, dollars: str) -> str:
-    """How many images a sum buys, pay as you go: the most whose exact sum, rounded up to the cent, fits in it."""
+    """How many images a sum buys: the most whose exact sum, rounded up to the cent, fits in it."""
     budget = whole(dollars, "usd")
     prices = model["pricing"]["usd_payg_per_image"]
     if size not in prices:
@@ -339,16 +306,14 @@ def render_block(spec: str, catalog: dict, day: str) -> str:
             raise CatalogError(f"{CATALOG_URL} does not list {model_id!r} (yet)")
         return image_model(catalog[model_id])
 
-    if kind == "table":
-        return render_image_table([one(i) for i in params["models"].split(",")], day)
-    if kind == "volume":
-        return render_image_volume(one(params["model"]), catalog, day)
+    if kind == "official":
+        return render_official(one(params["model"]), day)
     if kind == "line":
         return render_image_line(one(params["model"]))
     if kind == "rate":
-        return render_image_rate(one(params["model"]), params["size"], params.get("tier", ""))
+        return render_image_rate(one(params["model"]), params["size"])
     if kind == "below":
-        return render_below(one(params["model"]), params.get("tier", "standard"))
+        return render_below(one(params["model"]))
     if kind == "cost":
         return render_image_cost(one(params["model"]), params["size"], params["images"])
     if kind == "per":

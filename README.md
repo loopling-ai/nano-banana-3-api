@@ -1,6 +1,6 @@
 # Nano Banana 3 API
 
-Nano Banana 3 costs <!-- prices:start line model=nano-banana-3 -->$0.0258 an image at 1K and $0.0388 at 2K<!-- prices:end -->, pay as you go. <!-- prices:start below model=nano-banana-3 -->23%<!-- prices:end --> below official pay as you go, <!-- prices:start below model=nano-banana-3 tier=volume_20k -->29%<!-- prices:end --> from $5,000 of top-ups in 30 days. Google's list price: $0.0336 and $0.0504 (read December 20, 2026). The prompt, the reference images and the model's thinking are included, so you know the cost before you call.
+Nano Banana 3 costs <!-- prices:start line model=nano-banana-3 -->$0.0258 an image at 1K and $0.0388 at 2K<!-- prices:end -->: <!-- prices:start below model=nano-banana-3 -->23%<!-- prices:end --> below Google's standard price of $0.0336 and $0.0504 (read December 27, 2026). The prompt, the reference images and the model's thinking are included, so you know the cost before you call.
 
 **Same model. Less per image.**
 Google's Nano Banana 3 by REST API: a prompt, and up to 14 images to edit or combine, in; one 1K or 2K image out. One key, three calls.
@@ -9,26 +9,17 @@ Google's Nano Banana 3 by REST API: a prompt, and up to 14 images to edit or com
 
 ## Price per image
 
-<!-- prices:start table models=nano-banana-3 -->
-| Model | `model` | 1K | 2K | Reference images | Aspect ratios |
-| --- | --- | ---: | ---: | --- | --- |
-| Nano Banana 3 | `nano-banana-3` | $0.0258 | $0.0388 | up to 14 | 14, or `auto` |
+<!-- prices:start official model=nano-banana-3 -->
+| Model | Size | Google’s standard price | loopling | Below it |
+| --- | --- | ---: | ---: | ---: |
+| Nano Banana 3 | 1K | $0.0336 | $0.0258 | 23% |
+| Nano Banana 3 | 2K | $0.0504 | $0.0388 | 23% |
 
-US dollars per image, pay as you go; the prompt, the reference images and the thinking are included. From [`/v1/models`](https://loopling.ai/v1/models), read on December 27, 2026.
+US dollars per image; ours includes the prompt, the reference images and the thinking. Ours from [`/v1/models`](https://loopling.ai/v1/models), read on December 27, 2026; Google’s read December 27, 2026.
 <!-- prices:end -->
 
 1,000 images cost <!-- prices:start cost model=nano-banana-3 size=1K images=1000 -->$25.80<!-- prices:end --> at 1K and <!-- prices:start cost model=nano-banana-3 size=2K images=1000 -->$38.80<!-- prices:end --> at 2K. $10 makes <!-- prices:start per model=nano-banana-3 size=1K usd=10 -->387<!-- prices:end --> images at 1K or <!-- prices:start per model=nano-banana-3 size=2K usd=10 -->257<!-- prices:end --> at 2K.
 Your balance counts whole cents, so each image charges a whole number of them, and what rounding up leaves over comes off your next image: together, your images cost their exact sum, rounded up to the cent once.
-
-<!-- prices:start volume model=nano-banana-3 -->
-| Paid top-ups in the last 30 days | Below list | 1K | 2K |
-| --- | ---: | ---: | ---: |
-| Pay as you go | 23% | $0.0258 | $0.0388 |
-| From $1,000 | 26% | $0.0248 | $0.0372 |
-| From $5,000 | 29% | $0.0238 | $0.0357 |
-
-Nano Banana 3, US dollars per image. Rates by what the account paid in top-ups in the 30 days before each request, applied from the next request and stepping back when the sum falls under a line. From $20,000 a month: custom pricing, quoted in writing by email. From [`/v1/models`](https://loopling.ai/v1/models), read on December 27, 2026.
-<!-- prices:end -->
 
 What the price includes, and what Google bills on top of its price: [Nano Banana 3 API pricing](https://loopling.ai/developers/guides/nano-banana-3-api-pricing).
 
@@ -301,15 +292,15 @@ The same code as files: [`quickstart.sh`](examples/quickstart.sh), [`quickstart.
 
 ### What does the Nano Banana 3 API cost per image?
 
-Pay as you go, <!-- prices:start line model=nano-banana-3 -->$0.0258 an image at 1K and $0.0388 at 2K<!-- prices:end -->. One price an image, by size: the prompt, the reference images and the thinking are included, and a failed image costs nothing.
+<!-- prices:start line model=nano-banana-3 -->$0.0258 an image at 1K and $0.0388 at 2K<!-- prices:end -->. One price an image, by size: the prompt, the reference images and the thinking are included, and a failed image costs nothing.
 
 ### How much below Google's price is it?
 
-<!-- prices:start below model=nano-banana-3 -->23%<!-- prices:end --> pay as you go, against Google's list price of $0.0336 an image at 1K and $0.0504 at 2K (read December 20, 2026). From $1,000 of top-ups in 30 days, <!-- prices:start below model=nano-banana-3 tier=volume_5k -->26%<!-- prices:end -->; from $5,000, <!-- prices:start below model=nano-banana-3 tier=volume_20k -->29%<!-- prices:end -->.
+<!-- prices:start below model=nano-banana-3 -->23%<!-- prices:end -->, at both sizes. Google's standard price is $0.0336 an image at 1K and $0.0504 at 2K (read December 27, 2026).
 
 ### What do 1,000 Nano Banana 3 images cost?
 
-<!-- prices:start cost model=nano-banana-3 size=1K images=1000 -->$25.80<!-- prices:end --> at 1K and <!-- prices:start cost model=nano-banana-3 size=2K images=1000 -->$38.80<!-- prices:end --> at 2K, pay as you go. From $1,000 of top-ups in 30 days, an image costs <!-- prices:start rate model=nano-banana-3 size=1K tier=volume_5k -->$0.0248<!-- prices:end --> at 1K.
+<!-- prices:start cost model=nano-banana-3 size=1K images=1000 -->$25.80<!-- prices:end --> at 1K and <!-- prices:start cost model=nano-banana-3 size=2K images=1000 -->$38.80<!-- prices:end --> at 2K.
 
 ### How do I get a Nano Banana 3 API key?
 
