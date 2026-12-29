@@ -15,7 +15,7 @@ Google's Nano Banana 3 by REST API: a prompt, and up to 14 images to edit or com
 | Nano Banana 3 | 1K | $0.0336 | $0.0258 | 23% |
 | Nano Banana 3 | 2K | $0.0504 | $0.0388 | 23% |
 
-US dollars per image; ours includes the prompt, the reference images and the thinking. Ours from [`/v1/models`](https://loopling.ai/v1/models), read on December 27, 2026; Google’s read December 27, 2026.
+US dollars per image; ours includes the prompt, the reference images and the thinking. Ours from [`/v1/models`](https://loopling.ai/v1/models), read on December 29, 2026; Google’s read December 27, 2026.
 <!-- prices:end -->
 
 1,000 images cost <!-- prices:start cost model=nano-banana-3 size=1K images=1000 -->$25.80<!-- prices:end --> at 1K and <!-- prices:start cost model=nano-banana-3 size=2K images=1000 -->$38.80<!-- prices:end --> at 2K. $10 makes <!-- prices:start per model=nano-banana-3 size=1K usd=10 -->387<!-- prices:end --> images at 1K or <!-- prices:start per model=nano-banana-3 size=2K usd=10 -->257<!-- prices:end --> at 2K.
@@ -362,6 +362,7 @@ ByteDance's Seedream makes and edits images on the same endpoint, at sizes of it
 <!-- prices:start siblings self=none -->
 | Model | `model` | From, per second | Length | Code |
 | --- | --- | ---: | --- | --- |
+| MAGI-2.5 | `magi-2.5` | $0.0770 at 1080p | 4–30 s | [Model page](https://loopling.ai/developers/models/magi-2.5) |
 | PixVerse V7 | `pixverse-v7` | $0.0270 at 480p | 4–60 s | [pixverse-v7-api](https://github.com/loopling-ai/pixverse-v7-api) |
 | Gemini Omni 1.2 Flash | `omni-1.2-flash` | $0.0535 at 720p | 3–15 s | [Model page](https://loopling.ai/developers/models/omni-1.2-flash) |
 | Seedance 2.6 | `seedance-2.6` | $0.1690 at 720p | 4–30 s | [seedance-2.6-api](https://github.com/loopling-ai/seedance-2.6-api) |
@@ -377,7 +378,7 @@ ByteDance's Seedream makes and edits images on the same endpoint, at sizes of it
 | Seedance 2.0 | `seedance-2.0` | $0.0541 at 480p | 4–15 s | [seedance-2.0-api](https://github.com/loopling-ai/seedance-2.0-api) |
 | Seedance 2.0 Fast | `seedance-2.0-fast` | $0.0375 at 480p | 4–15 s | [seedance-2.0-api](https://github.com/loopling-ai/seedance-2.0-api) |
 
-All of them as ComfyUI nodes: [comfyui-loopling-video](https://github.com/loopling-ai/comfyui-loopling-video). The finished film from your script or a brief, on the same key: [loopling 1.1](https://github.com/loopling-ai/ai-film-generator-api). From [`/v1/models`](https://loopling.ai/v1/models), read on December 27, 2026.
+All of them as ComfyUI nodes: [comfyui-loopling-video](https://github.com/loopling-ai/comfyui-loopling-video). The finished film from your script or a brief, on the same key: [loopling 1.1](https://github.com/loopling-ai/ai-film-generator-api). From [`/v1/models`](https://loopling.ai/v1/models), read on December 29, 2026.
 <!-- prices:end -->
 
 ---
