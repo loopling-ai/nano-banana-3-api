@@ -1,9 +1,9 @@
 # Nano Banana 3 API
 
-Nano Banana 3 costs <!-- prices:start line model=nano-banana-3 -->$0.0258 an image at 1K and $0.0388 at 2K<!-- prices:end -->: <!-- prices:start below model=nano-banana-3 -->23%<!-- prices:end --> below Google's standard price of $0.0336 and $0.0504 (read December 27, 2026). The prompt, the reference images and the model's thinking are included, so you know the cost before you call.
+Nano Banana 3 costs <!-- prices:start line model=nano-banana-3 -->$0.0258 an image at 1K, $0.0388 at 2K and $0.0870 at 4K<!-- prices:end -->: <!-- prices:start below model=nano-banana-3 -->23%<!-- prices:end --> below Google's standard price of $0.0336, $0.0504 and $0.1130 (read December 29, 2026). The prompt, the reference images and the model's thinking are included, so you know the cost before you call.
 
 **Same model. Less per image.**
-Google's Nano Banana 3 by REST API: a prompt, and up to 14 images to edit or combine, in; one 1K or 2K image out. One key, three calls.
+Google's Nano Banana 3 by REST API: a prompt, and up to 14 images to edit or combine, in; one image at 1K, 2K or 4K out. One key, three calls.
 
 [In Claude Code, Codex and Cursor](#nano-banana-3-mcp-server-for-claude-code-codex-and-cursor) · [Get a key](https://loopling.ai/developers/keys) · [Model page](https://loopling.ai/developers/models/nano-banana-3) · [Every price](https://loopling.ai/developers/pricing) · [API docs](https://loopling.ai/developers/docs/images)
 
@@ -14,11 +14,12 @@ Google's Nano Banana 3 by REST API: a prompt, and up to 14 images to edit or com
 | --- | --- | ---: | ---: | ---: |
 | Nano Banana 3 | 1K | $0.0336 | $0.0258 | 23% |
 | Nano Banana 3 | 2K | $0.0504 | $0.0388 | 23% |
+| Nano Banana 3 | 4K | $0.1130 | $0.0870 | 23% |
 
-US dollars per image; ours includes the prompt, the reference images and the thinking. Ours from [`/v1/models`](https://loopling.ai/v1/models), read on December 29, 2026; Google’s read December 27, 2026.
+US dollars per image; ours includes the prompt, the reference images and the thinking. Ours from [`/v1/models`](https://loopling.ai/v1/models), read on December 29, 2026; Google’s read December 29, 2026.
 <!-- prices:end -->
 
-1,000 images cost <!-- prices:start cost model=nano-banana-3 size=1K images=1000 -->$25.80<!-- prices:end --> at 1K and <!-- prices:start cost model=nano-banana-3 size=2K images=1000 -->$38.80<!-- prices:end --> at 2K. $10 makes <!-- prices:start per model=nano-banana-3 size=1K usd=10 -->387<!-- prices:end --> images at 1K or <!-- prices:start per model=nano-banana-3 size=2K usd=10 -->257<!-- prices:end --> at 2K.
+1,000 images cost <!-- prices:start cost model=nano-banana-3 size=1K images=1000 -->$25.80<!-- prices:end --> at 1K, <!-- prices:start cost model=nano-banana-3 size=2K images=1000 -->$38.80<!-- prices:end --> at 2K and <!-- prices:start cost model=nano-banana-3 size=4K images=1000 -->$87.00<!-- prices:end --> at 4K. $10 makes <!-- prices:start per model=nano-banana-3 size=1K usd=10 -->387<!-- prices:end --> images at 1K, <!-- prices:start per model=nano-banana-3 size=2K usd=10 -->257<!-- prices:end --> at 2K or <!-- prices:start per model=nano-banana-3 size=4K usd=10 -->114<!-- prices:end --> at 4K.
 Your balance counts whole cents, so each image charges a whole number of them, and what rounding up leaves over comes off your next image: together, your images cost their exact sum, rounded up to the cent once.
 
 What the price includes, and what Google bills on top of its price: [Nano Banana 3 API pricing](https://loopling.ai/developers/guides/nano-banana-3-api-pricing).
@@ -35,13 +36,13 @@ curl https://loopling.ai/v1/models
 | --- | --- |
 | `model` | `nano-banana-3` |
 | Endpoint | `POST /v1/images/generations`, answered `202` at once with an `img_…` id |
-| Size | <!-- prices:start sizes model=nano-banana-3 -->`1K` and `2K`<!-- prices:end --> (`1K` when you leave it out) |
+| Size | <!-- prices:start sizes model=nano-banana-3 -->`1K`, `2K` and `4K`<!-- prices:end --> (`1K` when you leave it out) |
 | Aspect ratio | `auto` when you leave it out: the model chooses, from your images and your prompt. Or one of <!-- prices:start ratios model=nano-banana-3 -->`1:1`, `1:4`, `1:8`, `2:3`, `3:2`, `3:4`, `4:1`, `4:3`, `4:5`, `5:4`, `8:1`, `9:16`, `16:9`, `21:9`<!-- prices:end --> |
 | Starts from | A prompt, or a prompt and images to edit or combine |
 | Reference images | Up to <!-- prices:start refs model=nano-banana-3 -->14<!-- prices:end --> public `https` links, PNG, JPEG or WebP, <!-- prices:start refbytes model=nano-banana-3 -->24 MB<!-- prices:end --> in all |
 | Prompt | Up to <!-- prices:start chars model=nano-banana-3 -->16,000<!-- prices:end --> characters |
 | Out | One image a request, a JPEG or a PNG as the model made it: `content_type` says which |
-| Ready | Usually 15 to 35 seconds after you submit |
+| Ready | Usually 15 to 35 seconds after you submit; 30 to 90 at 4K |
 | Kept | Until you delete it. `image.url` is valid for 7 days; read the generation again for a fresh one |
 | Webhooks | `image.generation.succeeded` and `image.generation.failed` |
 | At once | Up to 50 generations an account, images and videos together |
@@ -50,7 +51,7 @@ curl https://loopling.ai/v1/models
 
 Each of these answers `400` before anything is charged, with a sentence that says what to send instead.
 
-- No 4K and no 8K: `1K` or `2K` (`invalid_size`).
+- No 8K: `1K`, `2K` or `4K` (`invalid_size`).
 - One image a request: there is no `n`. A field that isn't listed answers `unknown_parameter`.
 - No more than 14 reference images (`invalid_references`), and each one a public `https` link (`invalid_reference_url`).
 - No prompt longer than 16,000 characters (`invalid_prompt`).
@@ -292,15 +293,15 @@ The same code as files: [`quickstart.sh`](examples/quickstart.sh), [`quickstart.
 
 ### What does the Nano Banana 3 API cost per image?
 
-<!-- prices:start line model=nano-banana-3 -->$0.0258 an image at 1K and $0.0388 at 2K<!-- prices:end -->. One price an image, by size: the prompt, the reference images and the thinking are included, and a failed image costs nothing.
+<!-- prices:start line model=nano-banana-3 -->$0.0258 an image at 1K, $0.0388 at 2K and $0.0870 at 4K<!-- prices:end -->. One price an image, by size: the prompt, the reference images and the thinking are included, and a failed image costs nothing.
 
 ### How much below Google's price is it?
 
-<!-- prices:start below model=nano-banana-3 -->23%<!-- prices:end -->, at both sizes. Google's standard price is $0.0336 an image at 1K and $0.0504 at 2K (read December 27, 2026).
+<!-- prices:start below model=nano-banana-3 -->23%<!-- prices:end -->, at every size. Google's standard price is $0.0336 an image at 1K, $0.0504 at 2K and $0.1130 at 4K (read December 29, 2026).
 
 ### What do 1,000 Nano Banana 3 images cost?
 
-<!-- prices:start cost model=nano-banana-3 size=1K images=1000 -->$25.80<!-- prices:end --> at 1K and <!-- prices:start cost model=nano-banana-3 size=2K images=1000 -->$38.80<!-- prices:end --> at 2K.
+<!-- prices:start cost model=nano-banana-3 size=1K images=1000 -->$25.80<!-- prices:end --> at 1K, <!-- prices:start cost model=nano-banana-3 size=2K images=1000 -->$38.80<!-- prices:end --> at 2K and <!-- prices:start cost model=nano-banana-3 size=4K images=1000 -->$87.00<!-- prices:end --> at 4K.
 
 ### How do I get a Nano Banana 3 API key?
 
@@ -312,7 +313,7 @@ Yes. Send up to 14 images in `reference_images` and say in the prompt what to ch
 
 ### Which sizes and aspect ratios does it take?
 
-`1K` or `2K`, in 14 aspect ratios from `1:8` to `8:1`, or `auto`, where the model chooses the shape from your images and your prompt.
+`1K`, `2K` or `4K`, in 14 aspect ratios from `1:8` to `8:1`, or `auto`, where the model chooses the shape from your images and your prompt.
 
 ### How do I call Nano Banana 3 from Python?
 

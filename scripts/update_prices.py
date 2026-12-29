@@ -48,8 +48,8 @@ USER_AGENT = "loopling-price-tables/1.0 (GitHub Actions; +https://github.com/loo
 RES_ORDER = ["480p", "720p", "1080p", "4k"]
 SIZE_ORDER = ["1K", "2K", "4K", "8K"]
 # Google's own standard price per image, as its page said it on OFFICIAL_DAY. The catalog holds ours alone.
-OFFICIAL_DAY = "December 27, 2026"
-OFFICIAL = {"nano-banana-3": {"1K": 0.0336, "2K": 0.0504}}
+OFFICIAL_DAY = "December 29, 2026"
+OFFICIAL = {"nano-banana-3": {"1K": 0.0336, "2K": 0.0504, "4K": 0.113}}
 BLOCK = re.compile(r"<!-- prices:start ([^>]*?) -->(.*?)<!-- prices:end -->", re.S)
 DATE_IN_BLOCK = re.compile(r"read on ([A-Z][a-z]+ \d{1,2}, \d{4})")
 

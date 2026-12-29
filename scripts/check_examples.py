@@ -13,7 +13,7 @@ Nothing here calls the API or needs a key. It checks that
     is that kind of file by its first bytes. Links into the API itself (`/v1/...`) and the MCP server (`/mcp`) need a sign-in and are not fetched.
     `--offline` skips the fetching and keeps the rest;
   - every request body an example sends to `POST /v1/images/generations` is one the API admits: only the fields
-    it takes, `model` `nano-banana-3`, a prompt of 1–16,000 characters, `size` `1K` or `2K`, `aspect_ratio` `auto`
+    it takes, `model` `nano-banana-3`, a prompt of 1–16,000 characters, `size` `1K`, `2K` or `4K`, `aspect_ratio` `auto`
     or one of the fourteen, at most 14 `reference_images`, each a public https PNG, JPEG or WebP link, an https
     `webhook_url` and `metadata` an object of at most 4 KB. Online, each reference is read: a PNG, JPEG or WebP by
     its first bytes, and all of one request's together 24 MB or less. Every file under `examples/` sends one.
@@ -182,7 +182,7 @@ def example_files() -> list[str]:
 
 IMAGE_MODEL = "nano-banana-3"
 IMAGE_FIELDS = {"model", "prompt", "size", "aspect_ratio", "reference_images", "webhook_url", "metadata"}
-IMAGE_SIZES = ("1K", "2K")
+IMAGE_SIZES = ("1K", "2K", "4K")
 IMAGE_ASPECTS = ("auto", "1:1", "1:4", "1:8", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "8:1", "9:16", "16:9", "21:9")
 MAX_PROMPT_CHARS = 16_000
 MAX_REFERENCES = 14
