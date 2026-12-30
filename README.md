@@ -1,6 +1,6 @@
 # Nano Banana 3 API
 
-Nano Banana 3 costs <!-- prices:start line model=nano-banana-3 -->$0.0258 an image at 1K, $0.0388 at 2K and $0.0870 at 4K<!-- prices:end -->: <!-- prices:start below model=nano-banana-3 -->23%<!-- prices:end --> below Google's standard price of $0.0336, $0.0504 and $0.1130 (read December 29, 2026). The prompt, the reference images and the model's thinking are included, so you know the cost before you call.
+loopling sells the Nano Banana 3 API pay as you go, with no subscription: <!-- prices:start line model=nano-banana-3 -->$0.0258 an image at 1K, $0.0388 at 2K and $0.0870 at 4K<!-- prices:end -->, <!-- prices:start below model=nano-banana-3 -->23%<!-- prices:end --> below Google's standard price of $0.0336, $0.0504 and $0.1130 (read December 29, 2026). The prompt, the reference images and the model's thinking are included, so you know the cost before you call.
 
 **Same model. Less per image.**
 Google's Nano Banana 3 by REST API: a prompt, and up to 14 images to edit or combine, in; one image at 1K, 2K or 4K out. One key, three calls.
