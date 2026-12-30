@@ -3,8 +3,8 @@ name: Price tables
 # Once a day, rewrite the price tables between the <!-- prices:start --> and
 # <!-- prices:end --> markers from the public catalog at https://loopling.ai/v1/models.
 # No key and no secret: the catalog is public. A commit lands only when a figure changed.
-# Prices are per image, from the card's `usd_payg_per_image` and `volume_tiers[].usd_payg_per_image`. While the
-# catalog does not list nano-banana-3 the script exits 1 and writes nothing, so a figure is never guessed.
+# Prices are per image, from the card's `usd_payg_per_image`. While the catalog does not list nano-banana-3 the
+# script exits 1 and writes nothing, so a figure is never guessed.
 
 on:
   schedule:
