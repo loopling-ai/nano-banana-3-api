@@ -20,11 +20,16 @@ const res = await fetch(API, {
 })
 let gen = await res.json()
 if (!res.ok) throw new Error(gen.error?.message ?? `HTTP ${res.status}`)
+console.log('Submitted', gen.id)
 
 // 2. Poll every 3 seconds while it is queued or running.
 while (gen.status === 'queued' || gen.status === 'running') {
   await new Promise((r) => setTimeout(r, 3000))
   const poll = await fetch(`${API}/${gen.id}`, { headers })
+  if (poll.status >= 429) { // on a 429 or a 5xx, read again
+    await new Promise((r) => setTimeout(r, 5000))
+    continue
+  }
   gen = await poll.json()
   if (!poll.ok) throw new Error(gen.error?.message ?? `HTTP ${poll.status}`)
 }

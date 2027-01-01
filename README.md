@@ -1,6 +1,6 @@
 # Nano Banana 3 API
 
-loopling sells the Nano Banana 3 API pay as you go, with no subscription: <!-- prices:start line model=nano-banana-3 -->$0.0258 an image at 1K, $0.0388 at 2K and $0.0870 at 4K<!-- prices:end -->, <!-- prices:start below model=nano-banana-3 -->23%<!-- prices:end --> below Google's standard price of $0.0336, $0.0504 and $0.1130 (read December 29, 2026). The prompt, the reference images and the model's thinking are included, so you know the cost before you call.
+loopling sells the Nano Banana 3 API pay as you go, with no subscription: <!-- prices:start line model=nano-banana-3 -->$0.0258 an image at 1K, $0.0388 at 2K and $0.0870 at 4K<!-- prices:end -->, <!-- prices:start below model=nano-banana-3 -->23%<!-- prices:end --> below Google's standard price of $0.0336, $0.0504 and $0.1130. The prompt, the reference images and the model's thinking are included, so you know the cost before you call.
 
 **Same model. Less per image.**
 Google's Nano Banana 3 by REST API: a prompt, and up to 14 images to edit or combine, in; one image at 1K, 2K or 4K out. One key, three calls.
@@ -16,7 +16,7 @@ Google's Nano Banana 3 by REST API: a prompt, and up to 14 images to edit or com
 | Nano Banana 3 | 2K | $0.0504 | $0.0388 | 23% |
 | Nano Banana 3 | 4K | $0.1130 | $0.0870 | 23% |
 
-US dollars per image; ours includes the prompt, the reference images and the thinking. Ours from [`/v1/models`](https://loopling.ai/v1/models), read on December 29, 2026; Google’s read December 29, 2026.
+US dollars per image; ours includes the prompt, the reference images and the thinking. Ours from [`/v1/models`](https://loopling.ai/v1/models), read on January 1, 2027; Google’s from its own page.
 <!-- prices:end -->
 
 1,000 images cost <!-- prices:start cost model=nano-banana-3 size=1K images=1000 -->$25.80<!-- prices:end --> at 1K, <!-- prices:start cost model=nano-banana-3 size=2K images=1000 -->$38.80<!-- prices:end --> at 2K and <!-- prices:start cost model=nano-banana-3 size=4K images=1000 -->$87.00<!-- prices:end --> at 4K. $10 makes <!-- prices:start per model=nano-banana-3 size=1K usd=10 -->387<!-- prices:end --> images at 1K, <!-- prices:start per model=nano-banana-3 size=2K usd=10 -->257<!-- prices:end --> at 2K or <!-- prices:start per model=nano-banana-3 size=4K usd=10 -->114<!-- prices:end --> at 4K.
@@ -66,9 +66,16 @@ Every model's limits: [Models & pricing](https://loopling.ai/developers/docs/mod
 
 Add our MCP server, sign in with your browser, and ask for an image in the chat, from words or from your own pictures. You need no API key, only one top-up, from $10.
 
+Claude Code: run this in a terminal, then type `/mcp` in Claude Code, pick loopling and sign in.
+
 ```bash
-claude mcp add --transport http --scope user loopling https://loopling.ai/mcp  # Claude Code
-codex mcp add loopling --url https://loopling.ai/mcp  # Codex
+claude mcp add --transport http --scope user loopling https://loopling.ai/mcp
+```
+
+Codex: run this in a terminal, then sign in on the page it opens.
+
+```bash
+codex mcp add loopling --url https://loopling.ai/mcp
 ```
 
 Cursor, Gemini CLI, Claude's chat, and how to set what each may spend: [video and image generation MCP server](https://github.com/loopling-ai/video-generation-mcp).
@@ -81,9 +88,10 @@ As pasted, each quickstart makes one 1K image: <!-- prices:start rate model=nano
 
 ### curl
 
+It submits, prints the id, reads the status every 3 seconds, then saves the image: a PNG or a JPEG, as `content_type` says. After a 429, a 5xx or a lost connection it reads again. It needs `curl` and `jq`. Sent again with the same `Idempotency-Key`, it never starts a second image.
+
 ```bash
-# 1. Submit and keep the id (jq reads the JSON). The same Idempotency-Key never starts a second image.
-R=$(curl -s https://loopling.ai/v1/images/generations \
+R=$(curl -sS https://loopling.ai/v1/images/generations \
   -H "Authorization: Bearer $LOOPLING_API_KEY" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: lantern-$(date +%s)" \
@@ -93,25 +101,23 @@ R=$(curl -s https://loopling.ai/v1/images/generations \
     "size": "1K",
     "aspect_ratio": "16:9"
   }')
-ID=$(echo "$R" | jq -r '.id // empty')
-[ -n "$ID" ] || echo "$R"
+ID=$(printf '%s' "$R" | jq -r '.id // empty')
+echo "${ID:-$R}"
 
-# 2. Poll every 3 seconds while it is queued or running.
 s=${ID:+queued}
 while [ "$s" = queued ] || [ "$s" = running ]; do
   sleep 3
-  G=$(curl -s https://loopling.ai/v1/images/generations/$ID \
+  R=$(curl -sS -w '%{http_code}' https://loopling.ai/v1/images/generations/$ID \
     -H "Authorization: Bearer $LOOPLING_API_KEY")
-  s=$(echo "$G" | jq -r '.status // .error.message')
+  case "$R" in *429|*5??) continue ;; esac
+  s=$(printf '%s' "${R%???}" | jq -r '.error.message // .status')
+  s=${s:-running}
 done
 
-# 3. Download the image (a JPEG or a PNG, as content_type says), or say how it ended.
-if [ "$s" = succeeded ]; then
-  [ "$(echo "$G" | jq -r '.image.content_type')" = image/png ] && OUT=lantern.png || OUT=lantern.jpg
-  curl -fL https://loopling.ai/v1/images/generations/$ID/content \
-    -H "Authorization: Bearer $LOOPLING_API_KEY" \
-    -o "$OUT"
-fi
+OUT=lantern.$(printf '%s' "${R%???}" | jq -r 'if .image.content_type == "image/png" then "png" else "jpg" end')
+[ "$s" = succeeded ] && curl -fL https://loopling.ai/v1/images/generations/$ID/content \
+  -H "Authorization: Bearer $LOOPLING_API_KEY" \
+  -o "$OUT"
 [ -z "$ID" ] || [ "$s" = succeeded ] || echo "Generation $ID ended: $s"
 ```
 
@@ -205,11 +211,16 @@ const res = await fetch(API, {
 })
 let gen = await res.json()
 if (!res.ok) throw new Error(gen.error?.message ?? `HTTP ${res.status}`)
+console.log('Submitted', gen.id)
 
 // 2. Poll every 3 seconds while it is queued or running.
 while (gen.status === 'queued' || gen.status === 'running') {
   await new Promise((r) => setTimeout(r, 3000))
   const poll = await fetch(`${API}/${gen.id}`, { headers })
+  if (poll.status >= 429) { // on a 429 or a 5xx, read again
+    await new Promise((r) => setTimeout(r, 5000))
+    continue
+  }
   gen = await poll.json()
   if (!poll.ok) throw new Error(gen.error?.message ?? `HTTP ${poll.status}`)
 }
@@ -297,7 +308,7 @@ The same code as files: [`quickstart.sh`](examples/quickstart.sh), [`quickstart.
 
 ### How much below Google's price is it?
 
-<!-- prices:start below model=nano-banana-3 -->23%<!-- prices:end -->, at every size. Google's standard price is $0.0336 an image at 1K, $0.0504 at 2K and $0.1130 at 4K (read December 29, 2026).
+<!-- prices:start below model=nano-banana-3 -->23%<!-- prices:end -->, at every size. Google's standard price is $0.0336 an image at 1K, $0.0504 at 2K and $0.1130 at 4K.
 
 ### What do 1,000 Nano Banana 3 images cost?
 
@@ -379,7 +390,7 @@ ByteDance's Seedream makes and edits images on the same endpoint, at sizes of it
 | Seedance 2.0 | `seedance-2.0` | $0.0541 at 480p | 4–15 s | [seedance-2.0-api](https://github.com/loopling-ai/seedance-2.0-api) |
 | Seedance 2.0 Fast | `seedance-2.0-fast` | $0.0375 at 480p | 4–15 s | [seedance-2.0-api](https://github.com/loopling-ai/seedance-2.0-api) |
 
-All of them as ComfyUI nodes: [comfyui-loopling-video](https://github.com/loopling-ai/comfyui-loopling-video). The finished film from your script or a brief, on the same key: [loopling 1.1](https://github.com/loopling-ai/ai-film-generator-api). From [`/v1/models`](https://loopling.ai/v1/models), read on December 29, 2026.
+All of them as ComfyUI nodes: [comfyui-loopling-video](https://github.com/loopling-ai/comfyui-loopling-video). The finished film from your script or a brief, on the same key: [loopling 1.1](https://github.com/loopling-ai/ai-film-generator-api). From [`/v1/models`](https://loopling.ai/v1/models), read on January 1, 2027.
 <!-- prices:end -->
 
 ---

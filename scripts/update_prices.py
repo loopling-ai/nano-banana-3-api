@@ -5,8 +5,8 @@
 
 Reads https://loopling.ai/v1/models (no key needed) and rewrites every block between
 `<!-- prices:start KIND key=value ... -->` and `<!-- prices:end -->`. Text outside the
-markers is never touched. A file is written only when a figure changed; the date in a
-block moves only then, so a second run with the same catalog changes nothing.
+markers is never touched. A file is written only when a figure changed or a new month
+began; the date in a block moves only then, so a second run that day changes nothing.
 
 An image model (`type: "image"`) is priced per image, by size: `pricing.usd_payg_per_image`. Its kinds:
   official  model=id                 A row a size: Google's standard price, ours, and how far below it ours is.
@@ -47,8 +47,7 @@ CATALOG_URL = "https://loopling.ai/v1/models"
 USER_AGENT = "loopling-price-tables/1.0 (GitHub Actions; +https://github.com/loopling-ai)"
 RES_ORDER = ["480p", "720p", "1080p", "4k"]
 SIZE_ORDER = ["1K", "2K", "4K", "8K"]
-# Google's own standard price per image, as its page said it on OFFICIAL_DAY. The catalog holds ours alone.
-OFFICIAL_DAY = "December 29, 2026"
+# Google's own standard price per image, read again on its page on January 1, 2027. The catalog holds ours alone.
 OFFICIAL = {"nano-banana-3": {"1K": 0.0336, "2K": 0.0504, "4K": 0.113}}
 BLOCK = re.compile(r"<!-- prices:start ([^>]*?) -->(.*?)<!-- prices:end -->", re.S)
 DATE_IN_BLOCK = re.compile(r"read on ([A-Z][a-z]+ \d{1,2}, \d{4})")
@@ -158,7 +157,7 @@ def render_official(model: dict, day: str) -> str:
         "| Model | Size | Google’s standard price | loopling | Below it |",
         "| --- | --- | ---: | ---: | ---: |",
         *rows, "",
-        f"US dollars per image; ours includes the prompt, the reference images and the thinking. Ours from [`/v1/models`]({CATALOG_URL}), read on {day}; Google’s read {OFFICIAL_DAY}.",
+        f"US dollars per image; ours includes the prompt, the reference images and the thinking. Ours from [`/v1/models`]({CATALOG_URL}), read on {day}; Google’s from its own page.",
     ])
 
 
@@ -350,14 +349,20 @@ def rewrite(text: str, catalog: dict, day: str, keep_dates: bool) -> str:
     return BLOCK.sub(sub, text)
 
 
+def month_turned(text: str, today: str) -> bool:
+    """Whether a block still shows a day of an earlier month than `today` ("January 1, 2027")."""
+    shown = [DATE_IN_BLOCK.search(block.group(2)) for block in BLOCK.finditer(text)]
+    return any(day.group(1).split()[::2] != today.split()[::2] for day in shown if day)
+
+
 def update_file(path: str, catalog: dict, today: str) -> bool:
     with open(path, encoding="utf-8") as f:
         text = f.read()
     if not BLOCK.search(text):
         print(f"{path}: no price blocks")
         return False
-    # Same figures, old dates: nothing to write.
-    if rewrite(text, catalog, today, keep_dates=True) == text:
+    # Same figures, and dates of this month: nothing to write.
+    if rewrite(text, catalog, today, keep_dates=True) == text and not month_turned(text, today):
         print(f"{path}: no figure changed")
         return False
     with open(path, "w", encoding="utf-8") as f:
