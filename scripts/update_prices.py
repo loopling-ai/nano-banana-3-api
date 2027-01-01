@@ -241,6 +241,7 @@ REPO_OF = (
     ("kling-4.5", "kling-4.5-api"),
     ("kling-4.0", "kling-4.0-api"),
     ("pixverse-v7", "pixverse-v7-api"),
+    ("wan-3.0", "wan-3.0-api"),
     ("muse-video-2", "muse-video-2-api"),
     ("happywan", "happywan-api"),
     ("magi-2", "magi-2-api"),
